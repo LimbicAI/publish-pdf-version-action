@@ -40,6 +40,12 @@ inputs:
   ref:
     description: 'Project name shown on the documents (Limbic Access / Limbic Care)'
     required: true
+  productVersion:
+    description: 'Product version shown as V<productVersion> (LOT on the device label). Defaults to the major version of pdfName'
+    required: false
+  versionFolder:
+    description: 'Folder under versions/, latest/ and label/ to publish to and list the version history from. Defaults to V<productVersion>'
+    required: false
 outputs:
   url:
     description: 'The URL of the uploaded pdf'

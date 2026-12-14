@@ -22,6 +22,8 @@ In a github actions file you can add this action using this configuration
     udi: <udi without version>
     manufacturingDate: <project manufacturing date>
     ref: <project name as shown on documents (Limbic Access / Limbic Care)>
+    productVersion: <optional, product version shown as V<n>; defaults to the pdfName major>
+    versionFolder: <optional, folder to publish to; defaults to V<productVersion>>
 ```
 
 ### Required inputs
@@ -38,3 +40,8 @@ In a github actions file you can add this action using this configuration
 `udi` - UDI without version
 `manufacturingDate` - Manufacturing date shown in documents
 `ref` - REF shown in document (Limbic Access / Limbic Care)
+
+### Optional inputs
+
+`productVersion` - Product version shown as `V<productVersion>` in the documents (the LOT on the device label). Defaults to the major version of `pdfName`. Lets the software version in `pdfName` (and so in the UDI) move independently of the product version.
+`versionFolder` - Folder under `versions/`, `latest/` and `label/` that this publish writes to and lists the version history from. Defaults to `V<productVersion>`. Use a distinct folder to keep a second release line's documents and history separate under the same product version.

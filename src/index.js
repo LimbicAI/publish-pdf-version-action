@@ -16,6 +16,9 @@ const latestPdfKey = core.getInput('latestPdfKey');
 const projectUdi = core.getInput('udi');
 const projectManufacturingDate = core.getInput('manufacturingDate');
 const projectName = core.getInput('ref');
+// Both optional. Unset, the product version is the major of pdfName and the folder is V<it>.
+const productVersion = core.getInput('productVersion');
+const versionFolderInput = core.getInput('versionFolder');
 
 const s3 = new S3({
   region: core.getInput('region'),
@@ -48,10 +51,17 @@ async function getVersion(type) {
   const version = pdfName.split('-')[0];
 
   if (type === 'short') {
-    return version.split('.')[0];
+    return productVersion || version.split('.')[0];
   }
 
   return version;
+}
+
+async function getVersionFolder() {
+  /**
+   * the folder under versions/, latest/ and label/ this publish reads and writes
+   */
+  return versionFolderInput || `V${await getVersion('short')}`;
 }
 
 async function getAsset(file) {
@@ -68,7 +78,7 @@ async function getAsset(file) {
 }
 
 async function getAllFiles() {
-  const versionFolder = `V${await getVersion('short')}`
+  const versionFolder = await getVersionFolder()
   const prefix = `versions/${versionFolder}/`
 
   /**
@@ -190,7 +200,7 @@ async function getTemplateHtml(fileName) {
 async function generatePdf() {
   const mapped = await mapAllFiles(pdfName);
   if (!mapped) return;
-  const versionFolder = `V${await getVersion('short')}`
+  const versionFolder = await getVersionFolder()
 
   /**
    * downloading base PDF and templates
@@ -269,7 +279,7 @@ async function generateDeviceLabel() {
    * Loading HTML template and assets
    */
   const bodyTemplate = await getTemplateHtml('device_label_v3.html');
-  const versionFolder = `V${await getVersion('short')}`
+  const versionFolder = await getVersionFolder()
 
   /**
    * Creating the template from HTML using Handlebars
